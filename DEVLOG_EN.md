@@ -46,6 +46,17 @@ Cyberpunk MOBA game built in Go using Ebiten graphics library for game logic and
 - [x] UI interface with status information
 - [x] Visual effects for abilities
 
+### 📝 Stage 4: Documentation (Completed)
+**Date:** Current Session
+
+**What was done:**
+- [x] Created comprehensive article in Russian (ARTICLE_RU.md)
+- [x] Created comprehensive article in English (ARTICLE_EN.md)
+- [x] Documented project architecture
+- [x] Described game mechanics and systems
+- [x] Added code examples and technical details
+- [x] Created project development roadmap
+
 ## 🔧 Current Status
 **Status:** Game is running and functional!
 
@@ -58,27 +69,27 @@ Cyberpunk MOBA game built in Go using Ebiten graphics library for game logic and
 
 ## 🚀 Future Plans
 
-### 📝 Stage 4: Gameplay Improvements
+### 🎮 Stage 5: Gameplay Improvements
 - [ ] Balance damage and health values
 - [ ] More enemy types
 - [ ] Tower system (shooting at enemies)
 - [ ] Projectiles and their physics
 - [ ] More complex enemy AI
 
-### 🎮 Stage 5: New Features
+### 🚀 Stage 6: New Features
 - [ ] Additional abilities
 - [ ] Item/upgrade system
 - [ ] Different maps/levels
 - [ ] Sound effects
 - [ ] Character animations
 
-### 🔧 Stage 6: Optimization
+### 🔧 Stage 7: Optimization
 - [ ] Performance optimization
 - [ ] Code and architecture improvements
 - [ ] Unit tests
 - [ ] Documentation
 
-### 🌟 Stage 7: Polish
+### 🌟 Stage 8: Polish
 - [ ] Graphics improvements
 - [ ] Game settings
 - [ ] Save/load progress
