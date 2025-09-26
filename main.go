@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	screenWidth  = 1000
-	screenHeight = 600
+	screenWidth  = 2000
+	screenHeight = 1200
 )
 
 // Структуры игры
@@ -193,11 +193,11 @@ func NewGame() *Game {
 func (g *Game) initTowers() {
 	// Башня игрока
 	g.Towers = append(g.Towers, &Tower{
-		Position:      Vector2{50, screenHeight / 2},
+		Position:      Vector2{100, screenHeight / 2},
 		HP:            200,
 		MaxHP:         200,
 		Team:          "player",
-		Range:         150,
+		Range:         400,
 		Damage:        25,
 		ShootCooldown: 1 * time.Second,
 		Color:         color.RGBA{0, 255, 65, 255},
@@ -205,14 +205,39 @@ func (g *Game) initTowers() {
 
 	// Вражеская башня
 	g.Towers = append(g.Towers, &Tower{
-		Position:      Vector2{screenWidth - 50, screenHeight / 2},
+		Position:      Vector2{screenWidth - 100, screenHeight / 2},
 		HP:            200,
 		MaxHP:         200,
 		Team:          "enemy",
-		Range:         150,
+		Range:         400,
 		Damage:        20,
 		ShootCooldown: 1 * time.Second,
 		Color:         color.RGBA{255, 0, 110, 255},
+	})
+
+	// Дополнительные башни
+	// Башня игрока сверху
+	g.Towers = append(g.Towers, &Tower{
+		Position:      Vector2{screenWidth / 2, 100},
+		HP:            150,
+		MaxHP:         150,
+		Team:          "player",
+		Range:         350,
+		Damage:        20,
+		ShootCooldown: time.Duration(1.2 * float64(time.Second)),
+		Color:         color.RGBA{0, 200, 100, 255},
+	})
+
+	// Башня врага снизу
+	g.Towers = append(g.Towers, &Tower{
+		Position:      Vector2{screenWidth / 2, screenHeight - 100},
+		HP:            150,
+		MaxHP:         150,
+		Team:          "enemy",
+		Range:         350,
+		Damage:        18,
+		ShootCooldown: time.Duration(1.2 * float64(time.Second)),
+		Color:         color.RGBA{200, 0, 150, 255},
 	})
 }
 
@@ -259,18 +284,18 @@ func (g *Game) spawnEnemy() {
 
 // Спавн крипов
 func (g *Game) spawnCrips() {
-	if time.Since(g.LastCripSpawn) < 3*time.Second {
+	if time.Since(g.LastCripSpawn) < 2*time.Second {
 		return
 	}
 
 	// Спавним крипа игрока слева
 	playerCrip := &Crip{
-		Position:       Vector2{50, screenHeight/2 + rand.Float64()*100 - 50},
-		Target:         Vector2{screenWidth - 50, screenHeight / 2}, // Цель - вражеская башня
+		Position:       Vector2{100, screenHeight/2 + rand.Float64()*200 - 100},
+		Target:         Vector2{screenWidth - 100, screenHeight / 2}, // Цель - вражеская башня
 		HP:             40,
 		MaxHP:          40,
 		Size:           8,
-		Speed:          1.5,
+		Speed:          2.0,
 		Team:           "player",
 		Damage:         15,
 		AttackRange:    20,
@@ -281,12 +306,12 @@ func (g *Game) spawnCrips() {
 
 	// Спавним крипа врага справа
 	enemyCrip := &Crip{
-		Position:       Vector2{screenWidth - 50, screenHeight/2 + rand.Float64()*100 - 50},
-		Target:         Vector2{50, screenHeight / 2}, // Цель - башня игрока
+		Position:       Vector2{screenWidth - 100, screenHeight/2 + rand.Float64()*200 - 100},
+		Target:         Vector2{100, screenHeight / 2}, // Цель - башня игрока
 		HP:             40,
 		MaxHP:          40,
 		Size:           8,
-		Speed:          1.5,
+		Speed:          2.0,
 		Team:           "enemy",
 		Damage:         15,
 		AttackRange:    20,
@@ -294,6 +319,39 @@ func (g *Game) spawnCrips() {
 		Color:          color.RGBA{255, 0, 110, 255}, // Розовый
 	}
 	g.Crips = append(g.Crips, enemyCrip)
+
+	// Дополнительные крипы
+	// Крип игрока сверху
+	topPlayerCrip := &Crip{
+		Position:       Vector2{screenWidth/2 + rand.Float64()*200 - 100, 100},
+		Target:         Vector2{screenWidth / 2, screenHeight - 100}, // Цель - вражеская башня снизу
+		HP:             35,
+		MaxHP:          35,
+		Size:           7,
+		Speed:          1.8,
+		Team:           "player",
+		Damage:         12,
+		AttackRange:    18,
+		AttackCooldown: time.Duration(2.2 * float64(time.Second)),
+		Color:          color.RGBA{0, 200, 100, 255},
+	}
+	g.Crips = append(g.Crips, topPlayerCrip)
+
+	// Крип врага снизу
+	bottomEnemyCrip := &Crip{
+		Position:       Vector2{screenWidth/2 + rand.Float64()*200 - 100, screenHeight - 100},
+		Target:         Vector2{screenWidth / 2, 100}, // Цель - башня игрока сверху
+		HP:             35,
+		MaxHP:          35,
+		Size:           7,
+		Speed:          1.8,
+		Team:           "enemy",
+		Damage:         12,
+		AttackRange:    18,
+		AttackCooldown: time.Duration(2.2 * float64(time.Second)),
+		Color:          color.RGBA{200, 0, 150, 255},
+	}
+	g.Crips = append(g.Crips, bottomEnemyCrip)
 
 	g.LastCripSpawn = time.Now()
 }
@@ -370,7 +428,7 @@ func (g *Game) updatePlayer() {
 		g.Player.Position = g.Player.Position.Add(move)
 	}
 
-	// Границы экрана
+	// Границы экрана для большей карты
 	if g.Player.Position.X < float64(g.Player.Size) {
 		g.Player.Position.X = float64(g.Player.Size)
 	}
@@ -441,46 +499,71 @@ func (g *Game) updateCrips() {
 	for i := len(g.Crips) - 1; i >= 0; i-- {
 		crip := g.Crips[i]
 
-		// Движение к цели
-		direction := crip.Target.Sub(crip.Position)
-		distance := direction.Length()
+		// Поиск ближайшего вражеского крипа для боя
+		var nearestEnemyCrip *Crip
+		var nearestEnemyDistance float64 = crip.AttackRange + 1
 
-		if distance > 5 {
-			move := direction.Normalize().Mul(crip.Speed)
-			crip.Position = crip.Position.Add(move)
-		}
-
-		// Атака цели (башни)
-		var targetTower *Tower
-		if crip.Team == "player" {
-			// Крип игрока атакует вражескую башню
-			for _, tower := range g.Towers {
-				if tower.Team == "enemy" {
-					towerDistance := crip.Position.Sub(tower.Position).Length()
-					if towerDistance <= crip.AttackRange {
-						targetTower = tower
-						break
-					}
-				}
-			}
-		} else {
-			// Крип врага атакует башню игрока
-			for _, tower := range g.Towers {
-				if tower.Team == "player" {
-					towerDistance := crip.Position.Sub(tower.Position).Length()
-					if towerDistance <= crip.AttackRange {
-						targetTower = tower
-						break
-					}
+		for _, otherCrip := range g.Crips {
+			if otherCrip.Team != crip.Team {
+				distance := crip.Position.Sub(otherCrip.Position).Length()
+				if distance <= crip.AttackRange && distance < nearestEnemyDistance {
+					nearestEnemyCrip = otherCrip
+					nearestEnemyDistance = distance
 				}
 			}
 		}
 
-		// Атакуем башню если в радиусе
-		if targetTower != nil && time.Since(crip.LastAttack) >= crip.AttackCooldown {
-			targetTower.HP -= crip.Damage
+		// Если есть вражеский крип в радиусе атаки - сражаемся с ним
+		if nearestEnemyCrip != nil && time.Since(crip.LastAttack) >= crip.AttackCooldown {
+			// Атакуем вражеского крипа
+			nearestEnemyCrip.HP -= crip.Damage
 			crip.LastAttack = time.Now()
 			g.createParticles(crip.Position, 5, crip.Color)
+
+			// Создаем частицы на вражеском крипе
+			g.createParticles(nearestEnemyCrip.Position, 3, nearestEnemyCrip.Color)
+		} else {
+			// Если нет врагов рядом - движемся к цели (башне)
+			direction := crip.Target.Sub(crip.Position)
+			distance := direction.Length()
+
+			if distance > 5 {
+				move := direction.Normalize().Mul(crip.Speed)
+				crip.Position = crip.Position.Add(move)
+			}
+
+			// Атака цели (башни) только если нет вражеских крипов
+			var targetTower *Tower
+			if crip.Team == "player" {
+				// Крип игрока атакует вражескую башню
+				for _, tower := range g.Towers {
+					if tower.Team == "enemy" {
+						towerDistance := crip.Position.Sub(tower.Position).Length()
+						if towerDistance <= crip.AttackRange {
+							targetTower = tower
+							break
+						}
+					}
+				}
+			} else {
+				// Крип врага атакует башню игрока
+				for _, tower := range g.Towers {
+					if tower.Team == "player" {
+						towerDistance := crip.Position.Sub(tower.Position).Length()
+						if towerDistance <= crip.AttackRange {
+							targetTower = tower
+							break
+						}
+					}
+				}
+			}
+
+			// Атакуем башню если в радиусе
+			if targetTower != nil && time.Since(crip.LastAttack) >= crip.AttackCooldown {
+				targetTower.HP -= crip.Damage
+				crip.LastAttack = time.Now()
+				g.createParticles(crip.Position, 5, crip.Color)
+			}
 		}
 
 		// Удаление мертвых крипов
@@ -502,36 +585,90 @@ func (g *Game) updateTowers() {
 		var target *Vector2
 
 		if tower.Team == "player" {
-			// Башня игрока стреляет по врагам и крипам врага
+			// Башня игрока защищает игрока - стреляет только по врагам и крипам врага
+			// Сначала врагов
 			target = g.findNearestEnemy(tower.Position, tower.Range)
 			if target == nil {
+				// Затем крипов врага
 				target = g.findNearestEnemyCrip(tower.Position, tower.Range)
 			}
 		} else if tower.Team == "enemy" {
-			// Башня врага стреляет по игроку и крипам игрока
+			// Башня врага стреляет по игроку, врагам и крипам игрока
+			// Сначала проверяем игрока
 			distance := tower.Position.Sub(g.Player.Position).Length()
 			if distance <= tower.Range {
 				target = &g.Player.Position
 			} else {
-				target = g.findNearestPlayerCrip(tower.Position, tower.Range)
+				// Затем врагов
+				target = g.findNearestEnemy(tower.Position, tower.Range)
+				if target == nil {
+					// И наконец крипов игрока
+					target = g.findNearestPlayerCrip(tower.Position, tower.Range)
+				}
 			}
 		}
 
 		if target != nil {
-			// Создаем снаряд
+			// Создаем основной снаряд
 			direction := target.Sub(tower.Position).Normalize()
 			projectile := &Projectile{
 				Position: Vector2{
 					X: tower.Position.X,
 					Y: tower.Position.Y - 20, // Стреляем немного выше башни
 				},
-				Velocity: direction.Mul(5), // Скорость снаряда
+				Velocity: direction.Mul(8), // Увеличиваем скорость снаряда
 				Damage:   tower.Damage,
-				Size:     3,
-				Life:     120, // Время жизни снаряда
+				Size:     4,
+				Life:     200, // Увеличиваем время жизни снаряда
 				Color:    tower.Color,
 			}
 			g.Projectiles = append(g.Projectiles, projectile)
+
+			// Создаем дополнительные снаряды для большей карты
+			if tower.Team == "player" {
+				// Дополнительные снаряды игрока
+				for i := 0; i < 2; i++ {
+					angle := (float64(i) - 0.5) * 0.3 // Небольшой разброс
+					rotatedDirection := Vector2{
+						X: direction.X*math.Cos(angle) - direction.Y*math.Sin(angle),
+						Y: direction.X*math.Sin(angle) + direction.Y*math.Cos(angle),
+					}
+					extraProjectile := &Projectile{
+						Position: Vector2{
+							X: tower.Position.X,
+							Y: tower.Position.Y - 20,
+						},
+						Velocity: rotatedDirection.Mul(6),
+						Damage:   tower.Damage / 2,
+						Size:     2,
+						Life:     150,
+						Color:    color.RGBA{tower.Color.R, tower.Color.G, tower.Color.B, 180},
+					}
+					g.Projectiles = append(g.Projectiles, extraProjectile)
+				}
+			} else {
+				// Дополнительные снаряды врага
+				for i := 0; i < 3; i++ {
+					angle := (float64(i) - 1) * 0.2
+					rotatedDirection := Vector2{
+						X: direction.X*math.Cos(angle) - direction.Y*math.Sin(angle),
+						Y: direction.X*math.Sin(angle) + direction.Y*math.Cos(angle),
+					}
+					extraProjectile := &Projectile{
+						Position: Vector2{
+							X: tower.Position.X,
+							Y: tower.Position.Y - 20,
+						},
+						Velocity: rotatedDirection.Mul(7),
+						Damage:   tower.Damage / 3,
+						Size:     2,
+						Life:     120,
+						Color:    color.RGBA{tower.Color.R, tower.Color.G, tower.Color.B, 160},
+					}
+					g.Projectiles = append(g.Projectiles, extraProjectile)
+				}
+			}
+
 			tower.LastShot = time.Now()
 		}
 	}
@@ -613,7 +750,7 @@ func (g *Game) updateProjectiles() {
 			continue
 		}
 
-		// Проверка попадания в игрока и крипов игрока (снаряды вражеской башни)
+		// Проверка попадания в игрока, врагов и крипов игрока (снаряды вражеской башни)
 		if projectile.Color.R == 255 && projectile.Color.G == 0 && projectile.Color.B == 110 {
 			hit := false
 			// Сначала проверяем попадание по игроку
@@ -629,7 +766,21 @@ func (g *Game) updateProjectiles() {
 				g.Projectiles = append(g.Projectiles[:i], g.Projectiles[i+1:]...)
 				hit = true
 			}
-			// Если не попали по игроку, проверяем попадание по крипам игрока
+			// Если не попали по игроку, проверяем попадание по врагам
+			if !hit {
+				for _, enemy := range g.Enemies {
+					distance := projectile.Position.Sub(enemy.Position).Length()
+					if distance < float64(enemy.Size+projectile.Size) {
+						// Попадание по врагу
+						enemy.HP -= projectile.Damage
+						g.createParticles(projectile.Position, 8, projectile.Color)
+						g.Projectiles = append(g.Projectiles[:i], g.Projectiles[i+1:]...)
+						hit = true
+						break
+					}
+				}
+			}
+			// Если не попали по врагу, проверяем попадание по крипам игрока
 			if !hit {
 				for _, crip := range g.Crips {
 					if crip.Team == "player" {
@@ -650,7 +801,7 @@ func (g *Game) updateProjectiles() {
 			}
 		}
 
-		// Проверка попадания в врагов и крипов врага (снаряды игрока)
+		// Проверка попадания в врагов и крипов врага (снаряды башни игрока - НЕ стреляют по игроку)
 		if projectile.Color.R == 0 && projectile.Color.G == 255 && projectile.Color.B == 65 {
 			hit := false
 			// Сначала проверяем попадание по врагам
@@ -772,11 +923,11 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	// Фон
 	screen.Fill(color.RGBA{15, 15, 15, 255})
 
-	// Сетка киберпанк
-	for i := 0; i < screenWidth; i += 50 {
+	// Сетка киберпанк для большей карты
+	for i := 0; i < screenWidth; i += 100 {
 		vector.StrokeLine(screen, float32(i), 0, float32(i), screenHeight, 1, color.RGBA{0, 255, 65, 25}, false)
 	}
-	for i := 0; i < screenHeight; i += 50 {
+	for i := 0; i < screenHeight; i += 100 {
 		vector.StrokeLine(screen, 0, float32(i), screenWidth, float32(i), 1, color.RGBA{0, 255, 65, 25}, false)
 	}
 
