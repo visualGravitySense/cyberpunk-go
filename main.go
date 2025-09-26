@@ -140,12 +140,30 @@ type Tower struct {
 	Color         color.RGBA
 }
 
+// Стена
+type Wall struct {
+	Position Vector2
+	Width    float64
+	Height   float64
+	Color    color.RGBA
+}
+
+// Вход/выход в стене
+type WallGate struct {
+	Position Vector2
+	Width    float64
+	Height   float64
+	Color    color.RGBA
+}
+
 // Основная игровая структура
 type Game struct {
 	Player        *Player
 	Enemies       []*Enemy
 	Crips         []*Crip
 	Towers        []*Tower
+	Walls         []*Wall
+	WallGates     []*WallGate
 	Particles     []*Particle
 	Projectiles   []*Projectile
 	Score         int
@@ -176,6 +194,8 @@ func NewGame() *Game {
 		Enemies:       make([]*Enemy, 0),
 		Crips:         make([]*Crip, 0),
 		Towers:        make([]*Tower, 0),
+		Walls:         make([]*Wall, 0),
+		WallGates:     make([]*WallGate, 0),
 		Particles:     make([]*Particle, 0),
 		Projectiles:   make([]*Projectile, 0),
 		Score:         0,
@@ -186,6 +206,9 @@ func NewGame() *Game {
 
 	// Инициализация башен
 	game.initTowers()
+
+	// Инициализация стен и лабиринтов
+	game.initWalls()
 
 	return game
 }
@@ -239,6 +262,204 @@ func (g *Game) initTowers() {
 		ShootCooldown: time.Duration(1.2 * float64(time.Second)),
 		Color:         color.RGBA{200, 0, 150, 255},
 	})
+}
+
+func (g *Game) initWalls() {
+	// Создаем лабиринт из стен с входами и выходами
+
+	// Верхняя стена с входом посередине
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{0, 0},
+		Width:    screenWidth/2 - 100,
+		Height:   30,
+		Color:    color.RGBA{100, 100, 100, 255},
+	})
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{screenWidth/2 + 100, 0},
+		Width:    screenWidth/2 - 100,
+		Height:   30,
+		Color:    color.RGBA{100, 100, 100, 255},
+	})
+
+	// Нижняя стена с входом посередине
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{0, screenHeight - 30},
+		Width:    screenWidth/2 - 100,
+		Height:   30,
+		Color:    color.RGBA{100, 100, 100, 255},
+	})
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{screenWidth/2 + 100, screenHeight - 30},
+		Width:    screenWidth/2 - 100,
+		Height:   30,
+		Color:    color.RGBA{100, 100, 100, 255},
+	})
+
+	// Левая стена с входом посередине
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{0, 0},
+		Width:    30,
+		Height:   screenHeight/2 - 100,
+		Color:    color.RGBA{100, 100, 100, 255},
+	})
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{0, screenHeight/2 + 100},
+		Width:    30,
+		Height:   screenHeight/2 - 100,
+		Color:    color.RGBA{100, 100, 100, 255},
+	})
+
+	// Правая стена с входом посередине
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{screenWidth - 30, 0},
+		Width:    30,
+		Height:   screenHeight/2 - 100,
+		Color:    color.RGBA{100, 100, 100, 255},
+	})
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{screenWidth - 30, screenHeight/2 + 100},
+		Width:    30,
+		Height:   screenHeight/2 - 100,
+		Color:    color.RGBA{100, 100, 100, 255},
+	})
+
+	// Центральные стены для создания лабиринта
+	// Горизонтальная стена в центре с проходами
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{200, screenHeight/2 - 15},
+		Width:    300,
+		Height:   30,
+		Color:    color.RGBA{80, 80, 80, 255},
+	})
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{screenWidth - 500, screenHeight/2 - 15},
+		Width:    300,
+		Height:   30,
+		Color:    color.RGBA{80, 80, 80, 255},
+	})
+
+	// Вертикальная стена в центре с проходами
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{screenWidth/2 - 15, 200},
+		Width:    30,
+		Height:   300,
+		Color:    color.RGBA{80, 80, 80, 255},
+	})
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{screenWidth/2 - 15, screenHeight - 500},
+		Width:    30,
+		Height:   300,
+		Color:    color.RGBA{80, 80, 80, 255},
+	})
+
+	// Дополнительные стены для усложнения лабиринта
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{screenWidth / 4, screenHeight / 4},
+		Width:    200,
+		Height:   20,
+		Color:    color.RGBA{70, 70, 70, 255},
+	})
+	g.Walls = append(g.Walls, &Wall{
+		Position: Vector2{3*screenWidth/4 - 200, 3 * screenHeight / 4},
+		Width:    200,
+		Height:   20,
+		Color:    color.RGBA{70, 70, 70, 255},
+	})
+
+	// Создаем входы/выходы (проходы в стенах)
+	g.WallGates = append(g.WallGates, &WallGate{
+		Position: Vector2{screenWidth/2 - 50, 0},
+		Width:    100,
+		Height:   30,
+		Color:    color.RGBA{0, 255, 0, 100},
+	})
+	g.WallGates = append(g.WallGates, &WallGate{
+		Position: Vector2{screenWidth/2 - 50, screenHeight - 30},
+		Width:    100,
+		Height:   30,
+		Color:    color.RGBA{0, 255, 0, 100},
+	})
+	g.WallGates = append(g.WallGates, &WallGate{
+		Position: Vector2{0, screenHeight/2 - 50},
+		Width:    30,
+		Height:   100,
+		Color:    color.RGBA{0, 255, 0, 100},
+	})
+	g.WallGates = append(g.WallGates, &WallGate{
+		Position: Vector2{screenWidth - 30, screenHeight/2 - 50},
+		Width:    30,
+		Height:   100,
+		Color:    color.RGBA{0, 255, 0, 100},
+	})
+}
+
+// Проверка столкновения со стенами
+func (g *Game) checkWallCollision(pos Vector2, size float64) bool {
+	for _, wall := range g.Walls {
+		if pos.X < wall.Position.X+wall.Width &&
+			pos.X+size > wall.Position.X &&
+			pos.Y < wall.Position.Y+wall.Height &&
+			pos.Y+size > wall.Position.Y {
+			return true
+		}
+	}
+	return false
+}
+
+// Поиск пути вокруг стен
+func (g *Game) findPathAroundWalls(start, target Vector2, size float64) Vector2 {
+	// Если прямой путь свободен, идем напрямую
+	if !g.checkWallCollision(target, size) {
+		return target
+	}
+
+	// Пробуем обойти стену слева
+	leftPath := Vector2{target.X - 100, target.Y}
+	if !g.checkWallCollision(leftPath, size) {
+		return leftPath
+	}
+
+	// Пробуем обойти стену справа
+	rightPath := Vector2{target.X + 100, target.Y}
+	if !g.checkWallCollision(rightPath, size) {
+		return rightPath
+	}
+
+	// Пробуем обойти стену сверху
+	topPath := Vector2{target.X, target.Y - 100}
+	if !g.checkWallCollision(topPath, size) {
+		return topPath
+	}
+
+	// Пробуем обойти стену снизу
+	bottomPath := Vector2{target.X, target.Y + 100}
+	if !g.checkWallCollision(bottomPath, size) {
+		return bottomPath
+	}
+
+	// Если все пути заблокированы, идем к ближайшему проходу
+	return g.findNearestGate(start)
+}
+
+// Поиск ближайшего прохода в стене
+func (g *Game) findNearestGate(pos Vector2) Vector2 {
+	if len(g.WallGates) == 0 {
+		return pos
+	}
+
+	nearestGate := g.WallGates[0]
+	minDistance := pos.Sub(Vector2{nearestGate.Position.X + nearestGate.Width/2, nearestGate.Position.Y + nearestGate.Height/2}).Length()
+
+	for _, gate := range g.WallGates {
+		gateCenter := Vector2{gate.Position.X + gate.Width/2, gate.Position.Y + gate.Height/2}
+		distance := pos.Sub(gateCenter).Length()
+		if distance < minDistance {
+			minDistance = distance
+			nearestGate = gate
+		}
+	}
+
+	return Vector2{nearestGate.Position.X + nearestGate.Width/2, nearestGate.Position.Y + nearestGate.Height/2}
 }
 
 // Спавн врагов
@@ -425,7 +646,12 @@ func (g *Game) updatePlayer() {
 
 	if distance > 5 {
 		move := direction.Normalize().Mul(g.Player.Speed)
-		g.Player.Position = g.Player.Position.Add(move)
+		newPosition := g.Player.Position.Add(move)
+
+		// Проверяем столкновение со стенами
+		if !g.checkWallCollision(newPosition, float64(g.Player.Size)) {
+			g.Player.Position = newPosition
+		}
 	}
 
 	// Границы экрана для большей карты
@@ -453,13 +679,19 @@ func (g *Game) updateEnemies() {
 	for i := len(g.Enemies) - 1; i >= 0; i-- {
 		enemy := g.Enemies[i]
 
-		// ИИ: движение к игроку
-		direction := g.Player.Position.Sub(enemy.Position)
+		// ИИ: движение к игроку с обходом стен
+		targetPosition := g.findPathAroundWalls(enemy.Position, g.Player.Position, float64(enemy.Size))
+		direction := targetPosition.Sub(enemy.Position)
 		distance := direction.Length()
 
 		if distance > 0 {
 			move := direction.Normalize().Mul(enemy.Speed)
-			enemy.Position = enemy.Position.Add(move)
+			newPosition := enemy.Position.Add(move)
+
+			// Проверяем столкновение со стенами
+			if !g.checkWallCollision(newPosition, float64(enemy.Size)) {
+				enemy.Position = newPosition
+			}
 		}
 
 		// Атака игрока
@@ -523,47 +755,53 @@ func (g *Game) updateCrips() {
 			// Создаем частицы на вражеском крипе
 			g.createParticles(nearestEnemyCrip.Position, 3, nearestEnemyCrip.Color)
 		} else {
-			// Если нет врагов рядом - движемся к цели (башне)
-			direction := crip.Target.Sub(crip.Position)
+			// Если нет врагов рядом - движемся к цели (башне) с обходом стен
+			targetPosition := g.findPathAroundWalls(crip.Position, crip.Target, float64(crip.Size))
+			direction := targetPosition.Sub(crip.Position)
 			distance := direction.Length()
 
 			if distance > 5 {
 				move := direction.Normalize().Mul(crip.Speed)
-				crip.Position = crip.Position.Add(move)
-			}
+				newPosition := crip.Position.Add(move)
 
-			// Атака цели (башни) только если нет вражеских крипов
-			var targetTower *Tower
-			if crip.Team == "player" {
-				// Крип игрока атакует вражескую башню
-				for _, tower := range g.Towers {
-					if tower.Team == "enemy" {
-						towerDistance := crip.Position.Sub(tower.Position).Length()
-						if towerDistance <= crip.AttackRange {
-							targetTower = tower
-							break
-						}
-					}
+				// Проверяем столкновение со стенами
+				if !g.checkWallCollision(newPosition, float64(crip.Size)) {
+					crip.Position = newPosition
 				}
-			} else {
-				// Крип врага атакует башню игрока
-				for _, tower := range g.Towers {
-					if tower.Team == "player" {
-						towerDistance := crip.Position.Sub(tower.Position).Length()
-						if towerDistance <= crip.AttackRange {
-							targetTower = tower
-							break
-						}
+			}
+		}
+
+		// Атака цели (башни) только если нет вражеских крипов
+		var targetTower *Tower
+		if crip.Team == "player" {
+			// Крип игрока атакует вражескую башню
+			for _, tower := range g.Towers {
+				if tower.Team == "enemy" {
+					towerDistance := crip.Position.Sub(tower.Position).Length()
+					if towerDistance <= crip.AttackRange {
+						targetTower = tower
+						break
 					}
 				}
 			}
-
-			// Атакуем башню если в радиусе
-			if targetTower != nil && time.Since(crip.LastAttack) >= crip.AttackCooldown {
-				targetTower.HP -= crip.Damage
-				crip.LastAttack = time.Now()
-				g.createParticles(crip.Position, 5, crip.Color)
+		} else {
+			// Крип врага атакует башню игрока
+			for _, tower := range g.Towers {
+				if tower.Team == "player" {
+					towerDistance := crip.Position.Sub(tower.Position).Length()
+					if towerDistance <= crip.AttackRange {
+						targetTower = tower
+						break
+					}
+				}
 			}
+		}
+
+		// Атакуем башню если в радиусе
+		if targetTower != nil && time.Since(crip.LastAttack) >= crip.AttackCooldown {
+			targetTower.HP -= crip.Damage
+			crip.LastAttack = time.Now()
+			g.createParticles(crip.Position, 5, crip.Color)
 		}
 
 		// Удаление мертвых крипов
@@ -871,6 +1109,40 @@ func (g *Game) checkLevelUp() {
 	}
 }
 
+// Атака вражеских башен
+func (g *Game) attackEnemyTower(target Vector2) {
+	// Проверяем, есть ли вражеская башня в радиусе атаки
+	for _, tower := range g.Towers {
+		if tower.Team == "enemy" {
+			distance := g.Player.Position.Sub(tower.Position).Length()
+			if distance <= 50 { // Радиус атаки игрока
+				// Атакуем башню
+				tower.HP -= 10 // Урон игрока
+				g.createParticles(tower.Position, 8, color.RGBA{255, 255, 0, 255})
+
+				// Если башня уничтожена
+				if tower.HP <= 0 {
+					g.Score += 100 // Бонус за уничтожение башни
+					g.Player.Exp += 20
+					g.createParticles(tower.Position, 20, color.RGBA{255, 0, 0, 255})
+				}
+				break
+			}
+		}
+	}
+}
+
+// Проверка победы
+func (g *Game) checkVictory() bool {
+	// Проверяем, есть ли вражеские башни
+	for _, tower := range g.Towers {
+		if tower.Team == "enemy" && tower.HP > 0 {
+			return false
+		}
+	}
+	return true
+}
+
 // Обновление игры
 func (g *Game) Update() error {
 	if g.GameOver {
@@ -887,10 +1159,22 @@ func (g *Game) Update() error {
 		return nil
 	}
 
+	// Проверка на победу
+	if g.checkVictory() {
+		g.GameOver = true
+		return nil
+	}
+
 	// Обработка ввода
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
 		x, y := ebiten.CursorPosition()
 		g.Player.Target = Vector2{float64(x), float64(y)}
+	}
+
+	// Атака вражеских башен правой кнопкой мыши
+	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight) {
+		x, y := ebiten.CursorPosition()
+		g.attackEnemyTower(Vector2{float64(x), float64(y)})
 	}
 
 	// Способности
@@ -929,6 +1213,20 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	}
 	for i := 0; i < screenHeight; i += 100 {
 		vector.StrokeLine(screen, 0, float32(i), screenWidth, float32(i), 1, color.RGBA{0, 255, 65, 25}, false)
+	}
+
+	// Стены
+	for _, wall := range g.Walls {
+		vector.DrawFilledRect(screen,
+			float32(wall.Position.X), float32(wall.Position.Y),
+			float32(wall.Width), float32(wall.Height), wall.Color, false)
+	}
+
+	// Входы/выходы в стенах
+	for _, gate := range g.WallGates {
+		vector.DrawFilledRect(screen,
+			float32(gate.Position.X), float32(gate.Position.Y),
+			float32(gate.Width), float32(gate.Height), gate.Color, false)
 	}
 
 	// Башни
@@ -1020,9 +1318,15 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 	// UI
 	if g.GameOver {
-		ebitenutil.DebugPrintAt(screen, "GAME OVER", screenWidth/2-50, screenHeight/2-20)
-		ebitenutil.DebugPrintAt(screen, fmt.Sprintf("Очки: %d", g.Score), screenWidth/2-40, screenHeight/2+10)
-		ebitenutil.DebugPrintAt(screen, "Нажмите SPACE для рестарта", screenWidth/2-100, screenHeight/2+40)
+		if g.Player.HP <= 0 {
+			ebitenutil.DebugPrintAt(screen, "GAME OVER", screenWidth/2-50, screenHeight/2-20)
+			ebitenutil.DebugPrintAt(screen, fmt.Sprintf("Очки: %d", g.Score), screenWidth/2-40, screenHeight/2+10)
+			ebitenutil.DebugPrintAt(screen, "Нажмите SPACE для рестарта", screenWidth/2-100, screenHeight/2+40)
+		} else {
+			ebitenutil.DebugPrintAt(screen, "ПОБЕДА!", screenWidth/2-40, screenHeight/2-20)
+			ebitenutil.DebugPrintAt(screen, fmt.Sprintf("Очки: %d", g.Score), screenWidth/2-40, screenHeight/2+10)
+			ebitenutil.DebugPrintAt(screen, "Нажмите SPACE для рестарта", screenWidth/2-100, screenHeight/2+40)
+		}
 	} else {
 		ebitenutil.DebugPrintAt(screen, fmt.Sprintf("HP: %d/%d", g.Player.HP, g.Player.MaxHP), 10, 10)
 		ebitenutil.DebugPrintAt(screen, fmt.Sprintf("Очки: %d", g.Score), 10, 30)
@@ -1043,10 +1347,11 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 		// Инструкции
 		ebitenutil.DebugPrintAt(screen, "Управление:", screenWidth-200, 10)
-		ebitenutil.DebugPrintAt(screen, "Клик мыши - движение", screenWidth-200, 30)
-		ebitenutil.DebugPrintAt(screen, "Q - Киберудар", screenWidth-200, 50)
-		ebitenutil.DebugPrintAt(screen, "W - Щит", screenWidth-200, 70)
-		ebitenutil.DebugPrintAt(screen, "E - Телепорт", screenWidth-200, 90)
+		ebitenutil.DebugPrintAt(screen, "ЛКМ - движение", screenWidth-200, 30)
+		ebitenutil.DebugPrintAt(screen, "ПКМ - атака башен", screenWidth-200, 50)
+		ebitenutil.DebugPrintAt(screen, "Q - Киберудар", screenWidth-200, 70)
+		ebitenutil.DebugPrintAt(screen, "W - Щит", screenWidth-200, 90)
+		ebitenutil.DebugPrintAt(screen, "E - Телепорт", screenWidth-200, 110)
 	}
 }
 
